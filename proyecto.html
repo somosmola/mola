@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proyecto — mola*</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="p-page">
+
+  <nav class="p-nav">
+    <a class="logo" href="./" aria-label="mola — inicio"><img src="img/logo.svg" alt="mola*" /></a>
+    <a class="p-back" href="./#proyectos">← Todos los proyectos</a>
+  </nav>
+
+  <main id="app"></main>
+
+  <script src="projects.js"></script>
+  <script>
+    const app = document.getElementById("app");
+    const id = new URLSearchParams(location.search).get("p");
+    const project = PROJECTS.find((p) => p.id === id);
+
+    if (!project) {
+      app.innerHTML = `<div class="p-notfound"><div><h1>Proyecto no encontrado</h1><p><a href="./">Volver al inicio</a></p></div></div>`;
+    } else {
+      document.title = `${project.title} — mola*`;
+
+      // Encabezado
+      const header = document.createElement("header");
+      header.className = "p-header";
+      header.innerHTML = `
+        <p class="p-header__cat"></p>
+        <h1></h1>
+        <p class="p-header__tagline"></p>
+        <div class="p-header__info">
+          <span><b>Marca</b> <span data-k="brand"></span></span>
+          <span data-k="yearwrap"><b>Año</b> <span data-k="year"></span></span>
+          <span><b>Por</b> <span data-k="by"></span></span>
+        </div>`;
+      header.querySelector(".p-header__cat").textContent = project.category;
+      header.querySelector("h1").textContent = project.title;
+      header.querySelector('[data-k="brand"]').textContent = project.brand;
+      const people = ["Lola Olivieri", "Martina Di Bella", ...(project.collaborators || [])];
+      header.querySelector('[data-k="by"]').textContent =
+        people.slice(0, -1).join(", ") + " & " + people[people.length - 1];
+      if (project.year) header.querySelector('[data-k="year"]').textContent = project.year;
+      else header.querySelector('[data-k="yearwrap"]').remove();
+      const tag = header.querySelector(".p-header__tagline");
+      if (project.tagline) tag.textContent = project.tagline;
+      else tag.remove();
+
+      // Contenido vertical
+      const content = document.createElement("div");
+      content.className = "p-content";
+      project.blocks.forEach((b) => {
+        if (b.type === "image") {
+          const slot = document.createElement("div");
+          slot.className = "slot is-empty" + (b.narrow ? " slot--narrow" : "");
+          if (b.ratio) slot.style.setProperty("--ratio", b.ratio.replace("/", " / "));
+          slot.appendChild(slotImg(projectImg(project, b.src), project.title));
+          content.appendChild(slot);
+        } else if (b.type === "video") {
+          const v = document.createElement("video");
+          v.className = "p-video";
+          v.src = projectImg(project, b.src);
+          if (b.poster) v.poster = projectImg(project, b.poster);
+          v.controls = true;
+          v.playsInline = true;
+          v.preload = "metadata";
+          content.appendChild(v);
+        } else if (b.type === "text") {
+          const t = document.createElement("section");
+          t.className = "p-text";
+          if (b.title) {
+            const h = document.createElement("h2");
+            h.textContent = b.title;
+            t.appendChild(h);
+          }
+          (b.body || []).forEach((para) => {
+            const p = document.createElement("p");
+            p.textContent = para;
+            t.appendChild(p);
+          });
+          content.appendChild(t);
+        }
+      });
+
+      // Más proyectos
+      const more = document.createElement("section");
+      more.className = "p-more";
+      more.innerHTML = `<h2>Más proyectos</h2><div class="p-more__grid"></div>`;
+      const grid = more.querySelector(".p-more__grid");
+      PROJECTS.filter((p) => p.id !== project.id).slice(0, 4).forEach((p) => {
+        const card = projectCard(p);
+        card.removeAttribute("target"); // dentro de la pestaña del proyecto, navega en la misma
+        grid.appendChild(card);
+      });
+
+      app.append(header, content, more);
+    }
+  </script>
+</body>
+</html>

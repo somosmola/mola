@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mola* — Lola & Martina</title>
+  <meta name="description" content="Lola y Martina, tu próxima dupla creativa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- 1. HERO -->
+  <header class="hero">
+    <a class="logo hero__logo" href="./" aria-label="mola"><img src="img/logo.svg" alt="mola*" /></a>
+
+    <div class="hero__top">
+      <span>Hola,</span>
+      <span>Somos</span>
+    </div>
+
+    <h1 class="hero__names">
+      <span class="hero__lola">lola</span>
+      <span class="hero__amp" aria-label="y">&amp;&amp;</span>
+      <span class="hero__martina">martina</span>
+    </h1>
+
+    <p class="hero__tagline">((((((( Tu próxima dupla creativa ))))))))</p>
+
+  </header>
+
+  <!-- 2. PROYECTOS -->
+  <section class="work" id="proyectos" aria-label="Proyectos">
+    <p class="work__caption">/////// Creado sentadas en el piso sobre una mesa ratona ///////</p>
+    <div class="marquee">
+      <div class="marquee__track" id="track"></div>
+    </div>
+    <svg class="asterisk" viewBox="-100 -100 200 200" aria-hidden="true">
+      <g fill="#fff200">
+        <rect x="-19" y="-100" width="38" height="100" transform="rotate(8)" />
+        <rect x="-19" y="-100" width="38" height="100" transform="rotate(80)" />
+        <rect x="-19" y="-100" width="38" height="100" transform="rotate(152)" />
+        <rect x="-19" y="-100" width="38" height="100" transform="rotate(224)" />
+        <rect x="-19" y="-100" width="38" height="100" transform="rotate(296)" />
+      </g>
+    </svg>
+  </section>
+
+  <!-- 3. NOSOTRAS -->
+  <section class="about" aria-label="Quiénes somos">
+    <div class="about__person">
+      <h2>lola</h2>
+      <p class="about__role">Redactora</p>
+      <p>Soy Lola, Licenciada en Publicidad. Arranqué mi carrera en una agencia de medios, pero hablo y leo demasiado, así que lo más lógico era terminar siendo redactora.</p>
+      <p>Mi camarita es una extensión de mi cuerpo, las góndolas del súper son mi lugar favorito y cuando me estreso, toco la guitarra.</p>
+      <p>Tengo muuuuchas ganas de crear, pensar ideas y escribir cosas que den ganas de leer dos veces.</p>
+    </div>
+
+    <div class="about__photos">
+      <!-- Lola: las fotos cambian solas cada medio segundo -->
+      <div class="slot" data-cycle="500">
+        <img src="img/lola-1.jpg" alt="Lola" class="is-on" />
+        <img src="img/lola-2.jpg" alt="" />
+        <img src="img/lola-3.jpg" alt="" />
+        <img src="img/lola-4.jpg" alt="" />
+      </div>
+      <!-- Martina: las fotos cambian solas cada medio segundo -->
+      <div class="slot" data-cycle="500">
+        <img src="img/martina-1.jpg" alt="Martina" class="is-on" />
+        <img src="img/martina-2.jpg" alt="" />
+        <img src="img/martina-3.jpg" alt="" />
+        <img src="img/martina-4.jpg" alt="" />
+      </div>
+      <span class="logo about__logo" aria-hidden="true"><img src="img/logo.svg" alt="mola*" /></span>
+    </div>
+
+    <div class="about__person about__person--right">
+      <h2>martina</h2>
+      <p class="about__role">Dire de arte</p>
+      <p>Soy Marti, Licenciada en Diseño Multimedial (hace 48 hs, literal). Pienso mejor sentada en el piso y cuando Lola se prende un puchito. Me gusta debatir cosas en el auto y criticar las gráficas de la autopista.</p>
+      <p>Tengo muuuuuchas ganas de crear cosas que hagan que alguien frene un minuto, mire dos veces y, ojalá, se acuerde años después.</p>
+    </div>
+  </section>
+
+  <!-- 4. CONTACTO -->
+  <footer class="contact">
+    <h2>Si te molan nuestras ideas, escribinos.</h2>
+    <div class="contact__links">
+      <a href="https://www.linkedin.com/in/martinadibella/" target="_blank" rel="noopener">Martina Di Bella</a>
+      <a href="https://www.linkedin.com/in/lolaolivieri/" target="_blank" rel="noopener">Lola Olivieri</a>
+    </div>
+    <div class="logo contact__logo" aria-hidden="true"><img src="img/logo.svg" alt="mola*" /></div>
+  </footer>
+
+  <script src="projects.js"></script>
+  <script>
+    wireStaticSlots();
+
+    // Slots con varias fotos: cambian de golpe (sin animación) en loop.
+    document.querySelectorAll(".slot[data-cycle]").forEach((slot) => {
+      const imgs = slot.querySelectorAll("img");
+      let i = 0;
+      setInterval(() => {
+        imgs[i].classList.remove("is-on");
+        i = (i + 1) % imgs.length;
+        imgs[i].classList.add("is-on");
+      }, Number(slot.dataset.cycle) || 1000);
+    });
+
+    // Carrusel: la lista se repite hasta llenar la pantalla y se duplica
+    // para que el loop sea infinito (aunque haya pocos proyectos).
+    const track = document.getElementById("track");
+    const reps = Math.ceil(8 / PROJECTS.length);
+    const half = Array.from({ length: reps }, () => PROJECTS).flat();
+    [...half, ...half].forEach((p, i) => {
+      const card = projectCard(p);
+      if (i >= PROJECTS.length) card.setAttribute("aria-hidden", "true"), card.tabIndex = -1;
+      track.appendChild(card);
+    });
+    // Velocidad constante (~6s por card).
+    track.style.setProperty("--duration", `${half.length * 6}s`);
+  </script>
+</body>
+</html>
